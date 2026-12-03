@@ -49,6 +49,9 @@
   const editorHeading = document.getElementById('editor-heading')
   const status = document.getElementById('status')
   const themeToggle = document.getElementById('theme-toggle')
+  const searchToggle = document.getElementById('toggle-search')
+  const searchPanel = document.getElementById('search-panel')
+  const searchInput = document.getElementById('search-input')
   const categoryFilters = document.getElementById('category-filters')
   const deleteDialog = document.getElementById('delete-dialog')
   const deleteDialogMessage = document.getElementById('delete-dialog-message')
@@ -85,6 +88,7 @@
   let categoryNames = { ...DEFAULT_CATEGORY_NAMES }
   let editingId = null
   let activeFilter = 'all'
+  let searchQuery = ''
   let pendingDeleteEntry = null
   let returnFocusTo = null
   let pendingCategoryNames = null
@@ -678,11 +682,17 @@
     renderCategoryOptions()
     renderCategoryFilters()
     entryList.replaceChildren()
-    const visibleEntries = activeFilter === 'all'
+    const categoryEntries = activeFilter === 'all'
       ? entries
       : entries.filter((entry) => entry.category === activeFilter)
+    const normalizedQuery = searchQuery.trim().toLowerCase()
+    const visibleEntries = normalizedQuery
+      ? categoryEntries.filter((entry) => entry.name.toLowerCase().includes(normalizedQuery))
+      : categoryEntries
     emptyState.hidden = visibleEntries.length > 0
-    if (entries.length === 0) {
+    if (normalizedQuery) {
+      emptyState.textContent = `No entry names match "${searchQuery.trim()}".`
+    } else if (entries.length === 0) {
       emptyState.textContent = 'No snippets yet. Add one to get started.'
     } else if (activeFilter === '') {
       emptyState.textContent = 'No uncategorised snippets yet.'
@@ -1081,6 +1091,24 @@
   }
 
   document.getElementById('add-entry').addEventListener('click', () => openEditor())
+  searchToggle.addEventListener('click', () => {
+    const isOpening = searchPanel.hidden
+    searchPanel.hidden = !isOpening
+    searchToggle.setAttribute('aria-expanded', String(isOpening))
+    if (isOpening) {
+      searchInput.focus()
+    } else {
+      const hadQuery = searchQuery.length > 0
+      searchQuery = ''
+      searchInput.value = ''
+      if (hadQuery) renderEntries()
+      searchToggle.focus()
+    }
+  })
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value
+    renderEntries()
+  })
   document.getElementById('open-backup').addEventListener('click', openBackupDialog)
   document.getElementById('export-backup').addEventListener('click', exportBackup)
   document.getElementById('export-encrypted-backup').addEventListener('click', () => {

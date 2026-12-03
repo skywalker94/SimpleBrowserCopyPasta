@@ -649,6 +649,25 @@ body.theme-transition-light .theme-sun {
   stroke-width: 1.7;
 }
 
+.search-panel {
+  margin-top: 12px;
+}
+
+.search-input {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+.search-input:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+}
+
 .category-filters {
   display: flex;
   flex-wrap: wrap;
